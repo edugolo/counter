@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tijd</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #clock {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: min(19vw, 42vh); /* fallback without JS */
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    width: max-content;
+    user-select: none;
+    -webkit-user-select: none;
+    font-synthesis: none;
+  }
+</style>
+</head>
+<body>
+<div id="clock">--:--:--</div>
+<script>
+(function () {
+  var el = document.getElementById('clock');
+  var timer = 0;
+  var shown = '';
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // Make the text exactly as large as the viewport allows, whatever the font metrics.
+  function fit() {
+    el.style.fontSize = '100px';
+    var r = el.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    var vh = document.documentElement.clientHeight;
+    var size = Math.min(vw * 0.94 / r.width, vh * 0.78 / r.height) * 100;
+    el.style.fontSize = size.toFixed(2) + 'px';
+  }
+
+  function tick() {
+    var d = new Date();
+    var s = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    if (s !== shown) { shown = s; el.textContent = s; }
+    // Land just after the next whole second; the time is always recomputed from the
+    // wall clock, so a throttled background tab can never build up drift.
+    clearTimeout(timer);
+    timer = setTimeout(tick, 1000 - d.getMilliseconds() + 4);
+  }
+
+  fit();
+  tick();
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) tick();
+  });
+})();
+</script>
+</body>
+</html>
